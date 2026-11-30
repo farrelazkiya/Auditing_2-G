@@ -1,0 +1,6 @@
+{
+  "name": "AuditIso 3D Builder",
+  "description": "Isometric 3D architectural builder and live simulation studio for Audit Sampling Tests of Details of Balances (Chapter 17 Arens et al.).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

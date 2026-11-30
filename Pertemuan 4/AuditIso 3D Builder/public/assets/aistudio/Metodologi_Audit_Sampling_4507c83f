@@ -1,0 +1,10 @@
+﻿Artefak diagram arsitektur interaktif untuk Chapter 17: Audit Sampling for Tests of Details of Balances 1, 2 telah siap dan dapat diakses langsung pada panel Studio di sebelah kanan.
+Diagram arsitektur tersebut memetakan alur metodologi audit sampling secara sistematis ke dalam komponen-komponen utama berikut:
+* Penetapan Parameter Risiko Audit (Input): Menghubungkan Acceptable Risk of Incorrect Acceptance (ARIA), Control Risk (CR), Inherent Risk (IR), serta Tolerable Misstatement (kinerja materialitas) untuk menentukan tingkat keyakinan audit yang dibutuhkan 3, 4.
+* Tiga Jalur Metodologi Sampling:
+* Nonstatistical Sampling: Menggunakan kalkulasi berbasis confidence factor dan penilaian profesional auditor untuk mengalokasikan sampel ke tiap stratum 5, 6.
+* Monetary Unit Sampling (MUS): Mengintegrasikan pendekatan attributes sampling untuk menguji populasi bernilai moneter (\$) dengan menentukan sampling interval 7, 8.
+* Variables Sampling (Difference Estimation): Mengukur estimasi total salah saji populasi berdasarkan selisih antara nilai tercatat (recorded value) dan nilai audit pada sampel 9, 10.
+* Pelaksanaan & Proyeksi Salah Saji: Menghitung proyeksi salah saji populasi (point estimate) beserta batas atas kesalahan (misstatement bound atau interval presisi) 9, 11.
+* Evaluasi Hasil & Tindakan Pengambilan Keputusan: Membandingkan hasil proyeksi salah saji dengan Tolerable Misstatement. Jika populasi tidak dapat diterima, diagram menggambarkan alur keputusan untuk memperluas sampel (expand sample size) atau mengusulkan penyesuaian audit (audit adjustment) 11, 12.
+📊 Ingin saya buatkan tabel perbandingan ringkas antara kelebihan dan keterbatasan Monetary Unit Sampling (MUS) versus Difference Estimation, atau kuis interaktif untuk menguji pemahaman konsep ARIA dan Tolerable Misstatement?
