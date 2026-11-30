@@ -1,0 +1,159 @@
+================================================================================
+KAP HANDOKO, AHMAD & REKAN - REGISTERED PUBLIC ACCOUNTANTS
+Laporan Kertas Kerja Pemeriksaan (KKP) & Audit Terinci
+Siklus Penjualan dan Penagihan / Piutang Usaha & Cadangan Kerugian Piutang
+================================================================================
+
+Nama Klien          : PT Nusantara Distribusi Utama
+Periode Audit       : 1 Januari 2023 – 31 Desember 2023
+Tanggal Audit       : 19 Oktober 2026
+Indeks KKP          : A-100 / A-200 (Lead Schedule & Working Papers)
+Acuan Standar Audit : SA 240, SA 265, SA 315, SA 320, SA 330, SA 500, SA 505
+Acuan Standar Akunt.: PSAK 1, PSAK 71 (ECL), PSAK 72 (Pendapatan dari Kontrak)
+Status KKP          : FINAL / AUDITED
+Rekomendasi Opini   : Wajar Tanpa Modifikasi dengan Usulan AJE (Unmodified w/ AJE)
+
+--------------------------------------------------------------------------------
+1. RANGKUMAN MATERIALITAS AUDIT (SA 320)
+--------------------------------------------------------------------------------
+- Benchmark Acuan Utama Neraca : Total Aset Klien = Rp 25.000.000.000
+- Planning Materiality (PM)    : 1,0% dari Total Aset = Rp 250.000.000
+- Performance Materiality (TE) : 75% dari PM = Rp 187.500.000
+- Threshold SUM (Trivial Error): 5% dari Performance Materiality = Rp 9.375.000
+
+--------------------------------------------------------------------------------
+2. RINGKASAN WORKING TRIAL BALANCE & LEAD SCHEDULE PIUTANG (REF A-210)
+--------------------------------------------------------------------------------
+Kode  Nama Akun                  Saldo Per Buku     AJE Debet       AJE Kredit      Saldo Audited
+--------------------------------------------------------------------------------------------------
+101   Kas dan Bank               450.000.000        -               75.000.000      375.000.000
+102   Piutang Usaha (Kotor)    4.890.000.000       75.000.000      340.000.000    4.625.000.000
+103   Cadangan Kerugian Piutang (145.000.000)       -              180.000.000     (325.000.000)
+--------------------------------------------------------------------------------------------------
+      TOTAL PIUTANG BERSIH     4.745.000.000                                       4.300.000.000
+--------------------------------------------------------------------------------------------------
+401   Penjualan Kredit       (15.450.000.000)     300.000.000      130.000.000  (15.280.000.000)
+501   Beban Kerugian Piutang     145.000.000      180.000.000        -              325.000.000
+599   Beban Selisih Rekonsiliasi           -       40.000.000        -               40.000.000
+--------------------------------------------------------------------------------------------------
+TOTAL NET IMPACT                0                 595.000.000      595.000.000                0
+
+--------------------------------------------------------------------------------
+3. HASIL KONFIRMASI POSITIF PIUTANG USAHA & ANALISIS PELANGGAN (REF A-220/A-230)
+--------------------------------------------------------------------------------
+Total Akun Dikonfirmasi : 7 Akun Pelanggan (Cakupan Sampel 100% Populasi = Rp 4.850.000.000)
+
+Rincian Tanggapan Konfirmasi & Hasil Audit per Pelanggan:
+1. PT Bangun Jaya (C-01)
+   - Saldo Per Buku: Rp 850.000.000 (0-30 Hari)
+   - Status Audit: Confirmed Balance (CB). Aset dijaminkan ke bank (Pledged Assets).
+   - ECL Cadangan Kerugian: Rp 8.500.000.
+
+2. PT Cipta Karya (C-02)
+   - Saldo Per Buku: Rp 1.220.000.000 (0-30 Hari: Rp 600M, 31-60 Hari: Rp 400M, 61-90 Hari: Rp 220M)
+   - Status Audit: Reporting Difference (RD). Koreksi kelebihan harga tagihan faktur INV-12042 sebesar Rp 20.000.000 (AJE-3) dan koreksi cutoff kas Rp 75.000.000 (AJE-4).
+   - ECL Cadangan Kerugian: Rp 28.600.000.
+
+3. PT Mandiri Perkasa (C-03)
+   - Saldo Per Buku: Rp 910.000.000 (0-30 Hari: Rp 310M, 31-60 Hari: Rp 600M)
+   - Status Audit: Confirmed Balance (CB). Pengiriman sah BL-8815.
+   - ECL Cadangan Kerugian: Rp 15.100.000.
+
+4. PT Sinar Utama (C-04)
+   - Saldo Per Buku: Rp 685.000.000 (0-30 Hari: Rp 185M, 31-60 Hari: Rp 200M, 61-90 Hari: Rp 300M)
+   - Status Audit: Reporting Difference (RD). Pembatalan faktur INV-12044 Rp 185.000.000 tanpa Surat Jalan (BL) / Billed Before Shipment (AJE-1).
+   - ECL Cadangan Kerugian: Rp 34.000.000.
+
+5. PT Global Sarana (C-05)
+   - Saldo Per Buku: Rp 495.000.000 (0-30 Hari: Rp 195M, 31-60 Hari: Rp 300M)
+   - Status Audit: Reporting Difference (RD). Eliminasi pencatatan ganda faktur INV-12045 sebesar Rp 95.000.000 (AJE-2).
+   - ECL Cadangan Kerugian: Rp 7.950.000.
+
+6. PT Mega Konstruksi (C-06)
+   - Saldo Per Buku: Rp 390.000.000 (61-90 Hari: Rp 190M, >90 Hari: Rp 200M)
+   - Status Audit: Non-Response (NR). Mengalami krisis likuiditas berat. Pembentukan tambahan CKP sebesar Rp 180.000.000 (AJE-5). Total CKP = Rp 219.000.000.
+
+7. PT Utama Jaya (C-07)
+   - Saldo Per Buku: Rp 300.000.000 (0-30 Hari)
+   - Status Audit: Confirmed Balance (CB). Pihak Berelasi (Related Party).
+   - ECL Cadangan Kerugian: Rp 3.000.000.
+
+* Catatan Rekonsiliasi: Ditemukan selisih un-reconciled sebesar Rp 40.000.000 antara General Ledger Control Account (Rp 4.890.000.000) dan Total Subledger Rincian (Rp 4.850.000.000), disesuaikan melalui AJE-6.
+
+--------------------------------------------------------------------------------
+4. REKAPITULASI PROPOSED ADJUSTING JOURNAL ENTRIES (AJE-1 s.d. AJE-6)
+--------------------------------------------------------------------------------
+[AJE-1] Pembatalan Penjualan Fiktif (Billed Without Bill of Lading)
+        Debet  : Penjualan Kredit (Akun 401)                     Rp 185.000.000
+        Kredit : Piutang Usaha - PT Sinar Utama (Akun 102.04)                   Rp 185.000.000
+        (Ref: PSAK 72 / Faktur INV-12044)
+
+[AJE-2] Eliminasi Duplikasi Pencatatan Faktur Penjualan
+        Debet  : Penjualan Kredit (Akun 401)                     Rp  95.000.000
+        Kredit : Piutang Usaha - PT Global Sarana (Akun 102.05)                 Rp  95.000.000
+        (Ref: PSAK 72 / Faktur INV-12045)
+
+[AJE-3] Koreksi Kelebihan Harga Satuan Tagihan (Price Override Error)
+        Debet  : Penjualan Kredit (Akun 401)                     Rp  20.000.000
+        Kredit : Piutang Usaha - PT Cipta Karya (Akun 102.02)                   Rp  20.000.000
+        (Ref: PSAK 72 / Faktur INV-12042)
+
+[AJE-4] Koreksi Cutoff Penerimaan Kas Sesudah Tanggal Neraca
+        Debet  : Piutang Usaha - PT Cipta Karya (Akun 102.02)    Rp  75.000.000
+        Kredit : Kas dan Bank (Akun 101)                                        Rp  75.000.000
+        (Ref: PSAK 1 / Bukti Kas Masuk CR-904)
+
+[AJE-5] Penyesuaian Cadangan Kerugian Piutang (ECL default risiko tinggi)
+        Debet  : Beban Kerugian Piutang (Akun 501)               Rp 180.000.000
+        Kredit : Cadangan Kerugian Piutang (Akun 103)                           Rp 180.000.000
+        (Ref: PSAK 71 / PT Mega Konstruksi)
+
+[AJE-6] Koreksi Selisih Rekonsiliasi General Ledger vs Subledger Piutang
+        Debet  : Beban Selisih Rekonsiliasi (Akun 599)           Rp  40.000.000
+        Kredit : Piutang Usaha - GL Control Account (Akun 102)                  Rp  40.000.000
+        (Ref: SA 500 / Selisih Pembukuan)
+
+--------------------------------------------------------------------------------------------------
+TOTAL AKUMULASI USULAN JURNAL PENYESUAIAN (AJE)                Rp 595.000.000   Rp 595.000.000
+--------------------------------------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+5. EVALUASI DEFISIENSI PENGENDALIAN INTERNAL (SA 265 / MANAGEMENT LETTER)
+--------------------------------------------------------------------------------
+1. Defisiensi Otorisasi Penerbitan Faktur (Occurrence Deficiency)
+   - Temuan: Faktur INV-12044 diterbitkan tanpa kaitan Surat Jalan (Bill of Lading).
+   - Rekomendasi: Mengunci otomatis sistem ERP agar Faktur Penjualan hanya dapat terbit apabila nomor Bill of Lading terverifikasi input gudang.
+
+2. Defisiensi Otorisasi Harga (Manual Price Override Deficiency)
+   - Temuan: Staf billing memiliki wewenang mengedit harga satuan manual pada Faktur INV-12042.
+   - Rekomendasi: Mengunci master price list pada sistem ERP dan membatasi perubahan harga dengan otorisasi khusus Manajer Penjualan.
+
+3. Risiko Penggelapan Kas (Lapping Risk & Lack of Segregation of Duties)
+   - Temuan: Kasir (Sdr. Rudi) bertugas menerima cek pelunasan sekaligus menginput ke AR Subledger, yang memicu penundaan penyetoran cek bank (5-8 hari).
+   - Rekomendasi: Menerapkan pemisahan fungsi yang tegas antara pemegang fisik kas/cek dengan petugas pembukuan piutang usaha.
+
+--------------------------------------------------------------------------------
+6. INTEGRASI SIMULASI DIORAMA 3D ARTEFAK KASUS (SKILL.MD SPECIFICATION)
+--------------------------------------------------------------------------------
+Sesuai rancangan Diorama 3D Isometric Three.js, visualisasi alur kasus audit ini mencakup 4 Zona Utama:
+1. Zona Gudang & Pengiriman (Warehouse & Shipping Bay)
+   - Visualisasi barang (Bearing HD-50 & Heavy Duty Belt V-30), cetak Surat Jalan (BL-8810 s.d. BL-8818), dan truk pengiriman ekspedisi.
+2. Zona Billing & Sistem ERP (Billing & IT Subsystem)
+   - Visualisasi pencatatan Jurnal Penjualan, pengujian otomatis invoice duplikat (INV-12045), dan otorisasi price list.
+3. Zona Penerimaan Kas & Kasir (Cash Receipts & Lapping Counter)
+   - Visualisasi alur penerimaan cek (REM-902), lembar prelisting kasir Rudi, dan slip setoran bank (bank deposit slip delay 5-8 hari).
+4. Zona Ruang Audit & Kertas Kerja (Audit Desk & Confirmation Center)
+   - Visualisasi pemrosesan surat konfirmasi positif (CB, RD, NR), kalkulasi ECL PSAK 71, dan penerbitan KKP A-100/A-200.
+
+--------------------------------------------------------------------------------
+7. SIMPULAN AUDIT & PENGESAHAN (SA 700)
+--------------------------------------------------------------------------------
+Berdasarkan prosedur pengujian terinci atas saldo Piutang Usaha dan Cadangan Kerugian Piutang per 31 Desember 2023 pada PT Nusantara Distribusi Utama, disimpulkan bahwa:
+1. Terdapat akumulasi salah saji material neto pada Piutang Usaha kotor sebesar Rp 265.000.000 dan kekurangan pembentukan Cadangan Kerugian Piutang sebesar Rp 180.000.000.
+2. Apabila Manajemen Klien menyetujui dan membukukan seluruh 6 Usulan Jurnal Penyesuaian Audit (AJE-1 s.d. AJE-6), maka saldo Piutang Usaha Bersih sebesar Rp 4.300.000.000 disajikan secara wajar sesuai PSAK/SAK.
+3. Rekomendasi Opini Audit yang diberikan adalah OPINI WAJAR TANPA MODIFIKASI (UNMODIFIED OPINION).
+
+Disiapkan Oleh:                               Direview & Disetujui Oleh:
+Senior Auditor / Lead                         Audit Partner / Engagement Lead
+Tanggal: 19 Oktober 2026                      Tanggal: 19 Oktober 2026
+================================================================================

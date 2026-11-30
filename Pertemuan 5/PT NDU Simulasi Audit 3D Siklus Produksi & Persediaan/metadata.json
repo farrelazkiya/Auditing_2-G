@@ -1,0 +1,6 @@
+{
+  "name": "PT. NDU — Simulasi Audit 3D Siklus Produksi & Persediaan",
+  "description": "Simulasi praktikum auditing interaktif berbasis Isometric 3D untuk siklus produksi dan persediaan manufaktur sofa kayu berlapis kain PT. NDU.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
