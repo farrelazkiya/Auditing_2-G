@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Live Book 3D: Audit Piutang Usaha & Siklus Penjualan (Arens Chapter 16)</title>
+    <style>
+        :root {
+            --bg-table: #1e1b18;
+            --paper-main: #fdfbf7;
+            --paper-secondary: #f4ede2;
+            --text-dark: #2b2b2b;
+            --text-muted: #6e6a64;
+            --accent-gold: #c59b27;
+            --accent-crimson: #a83232;
+            --accent-navy: #1d3557;
+            --accent-green: #2a9d8f;
+            --border-color: #d1c7b7;
+            --font-serif: 'Georgia', 'Times New Roman', serif;
+            --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg-table);
+            background-image: 
+                radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, #141210, #26221f);
+            background-size: 20px 20px, 100% 100%;
+            color: var(--text-dark);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .top-navbar {
+            width: 100%; max-width: 1200px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(30, 27, 24, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px; padding: 12px 24px; margin-bottom: 20px;
+            color: #e0d8cc; box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+        }
+
+        .book-title-tag { display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-size: 16px; font-weight: bold; color: var(--accent-gold); }
+        .nav-controls { display: flex; align-items: center; gap: 12px; }
+
+        .btn-nav {
+            background: #2b2622; color: #e0d8cc; border: 1px solid #423c36;
+            padding: 8px 16px; border-radius: 6px; cursor: pointer;
+            font-size: 13px; font-weight: 600; transition: all 0.2s ease;
+            display: flex; align-items: center; gap: 6px;
+        }
+        .btn-nav:hover { background: var(--accent-gold); color: #1e1b18; border-color: var(--accent-gold); }
+        .btn-nav:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .book-viewport { perspective: 2000px; width: 100%; max-width: 1150px; height: 680px; position: relative; margin: 0 auto; }
+        .book-3d { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); transform: rotateX(10deg); }
+        .teacher-mode .book-3d { transform: rotateX(0deg) scale(1.05); }
+
+        .chapter-spread {
+            position: absolute; width: 100%; height: 100%;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 0; opacity: 0;
+            pointer-events: none; transition: opacity 0.5s ease;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6); border-radius: 8px; overflow: hidden;
+        }
+        .chapter-spread.active { opacity: 1; pointer-events: auto; }
+
+        .page {
+            background-color: var(--paper-main);
+            background-image: 
+                linear-gradient(to right, rgba(0,0,0,0.05) 0%, transparent 5%, transparent 95%, rgba(0,0,0,0.03) 100%),
+                radial-gradient(#e5dec9 0.75px, transparent 0.75px);
+            background-size: 100% 100%, 16px 16px;
+            padding: 32px; display: flex; flex-direction: column; justify-content: space-between;
+            position: relative; overflow-y: auto; border: 1px solid var(--border-color);
+        }
+        .page-left { border-top-left-radius: 12px; border-bottom-left-radius: 12px; border-right: 2px solid rgba(0,0,0,0.15); box-shadow: inset -15px 0 20px -10px rgba(0,0,0,0.15); }
+        .page-right { border-top-right-radius: 12px; border-bottom-right-radius: 12px; border-left: 1px solid rgba(0,0,0,0.05); box-shadow: inset 15px 0 20px -10px rgba(0,0,0,0.15); }
+
+        .page-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--text-dark); padding-bottom: 8px; margin-bottom: 16px; }
+        .chapter-tag { font-family: var(--font-mono); font-size: 11px; font-weight: bold; color: var(--accent-crimson); letter-spacing: 1.5px; text-transform: uppercase; }
+        .page-title { font-family: var(--font-serif); font-size: 20px; color: var(--accent-navy); font-weight: 700; }
+        .page-body { flex-grow: 1; font-size: 13.5px; line-height: 1.6; color: var(--text-dark); }
+        .theory-p { margin-bottom: 12px; text-align: justify; }
+
+        .sticky-note { background: #fff8c5; border-left: 4px solid var(--accent-gold); padding: 10px 14px; border-radius: 4px; font-size: 12px; margin: 12px 0; box-shadow: 2px 3px 8px rgba(0,0,0,0.08); font-style: italic; }
+        .sticky-note strong { font-style: normal; color: #8a6200; }
+
+        .formula-card { background: #eef4fb; border: 1px solid #b6d4f2; border-radius: 6px; padding: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--accent-navy); margin: 10px 0; }
+
+        .flap-container { margin: 16px 0; border: 1px dashed var(--accent-crimson); border-radius: 8px; background: #fdf2f2; overflow: hidden; position: relative; }
+        .flap-header { background: #f8d7da; padding: 10px 14px; font-weight: bold; font-size: 12px; color: var(--accent-crimson); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .flap-body { padding: 12px 14px; display: none; font-size: 12px; background: #ffffff; border-top: 1px solid #f8d7da; line-height: 1.5; }
+        .flap-container.open .flap-body { display: block; }
+
+        .model-stage { background: #f4ede2; border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; height: 100%; display: flex; flex-direction: column; justify-content: space-between; position: relative; box-shadow: inset 0 0 15px rgba(0,0,0,0.05); }
+        .model-title { font-family: var(--font-serif); font-size: 15px; font-weight: bold; color: var(--accent-navy); margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+
+        .interactive-canvas-box { background: #0d1117; border-radius: 6px; border: 1px solid #30363d; height: 240px; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+
+        .control-panel { background: #ffffff; border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+        .control-row { display: flex; justify-content: space-between; align-items: center; font-size: 12px; }
+        .control-row label { font-weight: 600; }
+
+        .readout-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+        .readout-card { background: #faf8f5; border: 1px solid var(--border-color); border-radius: 4px; padding: 8px; text-align: center; }
+        .readout-lbl { font-size: 10px; color: var(--text-muted); text-transform: uppercase; }
+        .readout-val { font-family: var(--font-mono); font-size: 13px; font-weight: bold; color: var(--accent-navy); margin-top: 2px; }
+
+        .page-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 8px; margin-top: 12px; font-size: 11px; color: var(--text-muted); font-family: var(--font-mono); }
+
+        .bookmarks-bar { position: absolute; right: -38px; top: 40px; display: flex; flex-direction: column; gap: 8px; z-index: 100; }
+        .bookmark-tab { background: #2b2622; color: #d1c7b7; padding: 10px 6px; writing-mode: vertical-rl; text-orientation: mixed; font-size: 11px; font-family: var(--font-mono); font-weight: bold; border-radius: 0 6px 6px 0; cursor: pointer; border: 1px solid #423c36; border-left: none; transition: all 0.2s ease; }
+        .bookmark-tab:hover, .bookmark-tab.active { background: var(--accent-gold); color: #1e1b18; padding-left: 12px; }
+
+        .quiz-option { background: #ffffff; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s; font-size: 12px; }
+        .quiz-option:hover { border-color: var(--accent-navy); background: #f0f4f9; }
+        .quiz-option.correct { background: #d4edda; border-color: #28a745; color: #155724; font-weight: bold; }
+        .quiz-option.incorrect { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+
+        body.teacher-mode .page-left { display: none; }
+        body.teacher-mode .chapter-spread { grid-template-columns: 1fr; }
+        body.teacher-mode .page-right { border-radius: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="top-navbar">
+        <div class="book-title-tag">
+            <span>📖</span>
+            <span>INTERACTIVE LIVE BOOK: ARENS CHAPTER 16 AUDIT PIUTANG</span>
+        </div>
+        <div class="nav-controls">
+            <button class="btn-nav" id="btn-prev" onclick="changeChapter(-1)">◀ Prev Page</button>
+            <span id="page-num-indicator" style="font-family: var(--font-mono); font-size: 13px;">BAB 1 / 5</span>
+            <button class="btn-nav" id="btn-next" onclick="changeChapter(1)">Next Page ▶</button>
+            <button class="btn-nav" id="btn-teacher" onclick="toggleTeacherMode()">🎓 Teacher Mode</button>
+            <button class="btn-nav" id="btn-audio" onclick="toggleAudio()">🔊 Audio: ON</button>
+        </div>
+    </div>
+
+    <div class="book-viewport">
+        <div class="bookmarks-bar">
+            <div class="bookmark-tab active" id="bm-1" onclick="goToChapter(1)">BAB 1: KASUS</div>
+            <div class="bookmark-tab" id="bm-2" onclick="goToChapter(2)">BAB 2: TUJUAN</div>
+            <div class="bookmark-tab" id="bm-3" onclick="goToChapter(3)">BAB 3: TEST LAB</div>
+            <div class="bookmark-tab" id="bm-4" onclick="goToChapter(4)">BAB 4: PSAK 71</div>
+            <div class="bookmark-tab" id="bm-5" onclick="goToChapter(5)">BAB 5: OPINI</div>
+        </div>
+
+        <div class="book-3d" id="book-3d">
+            <!-- BAB 1 -->
+            <div class="chapter-spread active" id="ch-1">
+                <div class="page page-left">
+                    <div>
+                        <div class="page-header">
+                            <span class="chapter-tag">CHAPTER 1 // INITIATION</span>
+                            <span class="page-title">Fenomena & Dilema Audit PT NJD</span>
+                        </div>
+                        <div class="page-body">
+                            <p class="theory-p">
+                                Audit atas Piutang Usaha PT Nusantara Distribusi Utama (PT NJD) untuk tahun buku 2023 memasuki <strong>Phase III Audit Process (Arens Chapter 16)</strong>. Auditor independen dari KAP Handoko, Ahmad & Rekan menghadapi dilema keberadaan saldo piutang sebesar <strong>Rp 4.890.000.000</strong> per buku besar.
+                            </p>
+                            
+                            <div class="formula-card">
+                                <strong>AMBANG BATAS MATERIALITAS AUDIT (SA 320):</strong><br>
+                                • Planning Materiality (PM) = <bdi dir="ltr">1% × Total Aset = Rp 250.000.000</bdi><br>
+                                • Performance Materiality (TE) = <bdi dir="ltr">75% × PM = Rp 187.500.000</bdi><br>
+                                • Trivial Misstatement (SUM) = <bdi dir="ltr">5% × TE = Rp 9.375.000</bdi>
+                            </div>
+
+                            <p class="theory-p">
+                                Terdapat selisih tidak seimbang sebesar <strong>Rp 40.000.000</strong> antara akun kontrol Buku Besar GL (Rp 4.890M) dan Aged Subledger (Rp 4.850M) yang melanggar tujuan audit <em>Detail Tie-In</em>.
+                            </p>
+
+                            <div class="flap-container" id="flap-1">
+                                <div class="flap-header" onclick="toggleFlap('flap-1')">
+                                    <span>🔍 PREDIKSI MISPERSEPSI: Apakah Selisih Subledger vs GL Sebesar Rp 40M Langsung Membatalkan Opini WTP?</span>
+                                    <span>▼ Buka Flap</span>
+                                </div>
+                                <div class="flap-body">
+                                    <strong>DEKONSTRUKSI MISPERSEPSI:</strong><br>
+                                    Tidak langsung membatalkan opini! Nilai selisih Rp 40M di bawah Performance Materiality (TE = Rp 187,5M). Namun, selisih tersebut mewajibkan Usulan Jurnal Penyesuaian Audit (AJE-6) untuk menyelaraskan GL dengan Sub-ledger.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-footer">
+                        <span>Halaman 1</span>
+                        <span>Auditing & Assurance Services 18th Ed.</span>
+                    </div>
+                </div>
+
+                <div class="page page-right">
+                    <div class="model-stage">
+                        <div class="model-title">
+                            <span>⚙️ LAB 1: TIMBANGAN REKONSILIASI SUB-LEDGER VS GL</span>
+                        </div>
+
+                        <div class="interactive-canvas-box">
+                            <svg width="320" height="200" viewBox="0 0 320 200" id="svg-scale">
+                                <line x1="160" y1="40" x2="160" y2="150" stroke="#484f58" stroke-width="6"/>
+                                <polygon points="130,170 190,170 160,150" fill="#30363d"/>
+                                <g id="scale-beam" transform="rotate(8, 160, 60)">
+                                    <line x1="60" y1="60" x2="260" y2="60" stroke="#c59b27" stroke-width="6"/>
+                                    <line x1="60" y1="60" x2="60" y2="110" stroke="#8b949e" stroke-width="2"/>
+                                    <ellipse cx="60" cy="110" rx="35" ry="8" fill="#39c5cf"/>
+                                    <text x="35" y="130" fill="#f0f6fc" font-size="10" font-family="monospace">SUB: Rp 4.850B</text>
+                                    <line x1="260" y1="60" x2="260" y2="110" stroke="#8b949e" stroke-width="2"/>
+                                    <ellipse cx="260" cy="110" rx="35" ry="8" fill="#f85149"/>
+                                    <text x="235" y="130" fill="#f0f6fc" font-size="10" font-family="monospace">GL: Rp 4.890B</text>
+                                </g>
+                            </svg>
+                        </div>
+
+                        <div class="control-panel">
+                            <div class="control-row">
+                                <label>Simulasi AJE-6 (Eliminasi Selisih GL):</label>
+                                <input type="checkbox" id="chk-aje6-ch1" onchange="updateScaleSim(this.checked)">
+                            </div>
+                            <div class="readout-grid">
+                                <div class="readout-card">
+                                    <div class="readout-lbl">DISCREPANCY</div>
+                                    <div class="readout-val" id="lbl-disc" style="color: var(--accent-crimson)">Rp 40.000.000</div>
+                                </div>
+                                <div class="readout-card">
+                                    <div class="readout-lbl">DETAIL TIE-IN STATUS</div>
+                                    <div class="readout-val" id="lbl-tiein" style="color: var(--accent-crimson)">UNBALANCED</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sticky-note">
+                            <strong>Catatan Lapangan Auditor:</strong> Selisih Rp 40M terjadi akibat jurnal manual akhir tahun tanpa dokumen pendukung di Buku Besar.
+                        </div>
+                    </div>
+                    <div class="page-footer">
+                        <span>Model Isometrik Cardboard #01</span>
+                        <span>Halaman 2</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BAB 2 -->
+            <div class="chapter-spread" id="ch-2">
+                <div class="page page-left">
+                    <div>
+                        <div class="page-header">
+                            <span class="chapter-tag">CHAPTER 2 // FRAMEWORK</span>
+                            <span class="page-title">9 Balance-Related Audit Objectives</span>
+                        </div>
+                        <div class="page-body">
+                            <p class="theory-p">
+                                Metodologi Arens Bab 16 menetapkan <strong>9 Tujuan Audit Saldo (Balance-Related Audit Objectives)</strong> yang wajib dipenuhi auditor untuk memastikan saldo piutang disajikan secara wajar:
+                            </p>
+                            <ul style="margin-left: 18px; font-size: 12px; line-height: 1.6;">
+                                <li><strong>1. Detail Tie-In:</strong> Rincian piutang cocok dengan GL.</li>
+                                <li><strong>2. Existence:</strong> Piutang yang dicatat benar-benar ada.</li>
+                                <li><strong>3. Completeness:</strong> Seluruh piutang ada telah dicatat.</li>
+                                <li><strong>4. Accuracy:</strong> Kuantitas & harga dihitung akurat.</li>
+                                <li><strong>5. Cutoff:</strong> Transaksi dicatat pada periode yang benar.</li>
+                                <li><strong>6. Realizable Value:</strong> Disajikan sebesar nilai bersih (ECL).</li>
+                                <li><strong>7. Classification:</strong> Dipisahkan antara dagang & pihak berelasi.</li>
+                                <li><strong>8. Rights & Obligations:</strong> Hak kepemilikan / bebas jaminan.</li>
+                                <li><strong>9. Presentation & Disclosure:</strong> Disajikan sesuai SAK.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="page-footer">
+                        <span>Halaman 3</span>
+                        <span>Auditing & Assurance Services 18th Ed.</span>
+                    </div>
+                </div>
+
+                <div class="page page-right">
+                    <div class="model-stage">
+                        <div class="model-title">
+                            <span>🔍 LAB 2: MATRIX INTERAKTIF TUJUAN AUDIT & BUKTI</span>
+                        </div>
+
+                        <div class="interactive-canvas-box" style="flex-direction: column; padding: 12px; justify-content: flex-start; text-align: left;">
+                            <div style="color: var(--accent-gold); font-family: var(--font-mono); font-size: 12px; margin-bottom: 8px;">KLIK TUJUAN AUDIT UNTUK PROSEDUR TDB:</div>
+                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%;">
+                                <button class="btn-nav" style="padding: 6px; font-size: 10px;" onclick="showObjDetails('existence')">EXISTENCE</button>
+                                <button class="btn-nav" style="padding: 6px; font-size: 10px;" onclick="showObjDetails('accuracy')">ACCURACY</button>
+                                <button class="btn-nav" style="padding: 6px; font-size: 10px;" onclick="showObjDetails('cutoff')">CUTOFF</button>
+                                <button class="btn-nav" style="padding: 6px; font-size: 10px;" onclick="showObjDetails('realizable')">REALIZABLE</button>
+                                <button class="btn-nav" style="padding: 6px; font-size: 10px;" onclick="showObjDetails('class')">CLASS</button>
+                                <button class="btn-nav" style="padding: 6px; font-size: 10px;" onclick="showObjDetails('rights')">RIGHTS</button>
+                            </div>
+
+                            <div id="obj-details-box" style="margin-top: 12px; background: #161b22; border: 1px solid #30363d; padding: 10px; border-radius: 6px; width: 100%; color: #c9d1d9; font-size: 11px; line-height: 1.4; height: 110px; overflow-y: auto;">
+                                💡 Klik salah satu tombol di atas untuk melihat prosedur pengujian terinci atas saldo (TDB) dan koreksi AJE PT NJD.
+                            </div>
+                        </div>
+
+                        <div class="sticky-note">
+                            <strong>Integrasi Audit:</strong> Pengujian Keterjadian Penjualan (STOT) langsung mengurangi risiko Keberadaan pada saldo Piutang.
+                        </div>
+                    </div>
+                    <div class="page-footer">
+                        <span>Model Matrix #02</span>
+                        <span>Halaman 4</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BAB 3 -->
+            <div class="chapter-spread" id="ch-3">
+                <div class="page page-left">
+                    <div>
+                        <div class="page-header">
+                            <span class="chapter-tag">CHAPTER 3 // DISSECTION</span>
+                            <span class="page-title">Bedah 6 Anomali Audit PT NJD</span>
+                        </div>
+                        <div class="page-body">
+                            <p class="theory-p">
+                                Konfirmasi positif disebarkan ke 100% sampel pelanggan di atas Performance Materiality (TE = Rp 187,5M). Hasilnya membongkar 6 anomali material:
+                            </p>
+                            <div style="font-size: 11.5px; line-height: 1.5;">
+                                1. <strong>INV-12044 (Sinar Utama):</strong> Rp 185M dicatat tanpa Surat Jalan (BL) [AJE-1, PSAK 72].<br>
+                                2. <strong>INV-12045 (Global Sarana):</strong> Rp 95M diinput ganda [AJE-2, SA 500].<br>
+                                3. <strong>INV-12042 (Cipta Karya):</strong> Kelebihan harga Rp 20M vs Price List [AJE-3, PSAK 72].<br>
+                                4. <strong>CR-904 (Cipta Karya):</strong> Cutoff kas Rp 75M open books (cair 04/01/2024) [AJE-4, PSAK 1].<br>
+                                5. <strong>PT Mega Konstruksi:</strong> Default likuiditas, CKP kurang Rp 180M [AJE-5, PSAK 71].<br>
+                                6. <strong>Selisih GL vs Subledger:</strong> Unreconciled Rp 40M [AJE-6, SA 500].
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-footer">
+                        <span>Halaman 5</span>
+                        <span>Auditing & Assurance Services 18th Ed.</span>
+                    </div>
+                </div>
+
+                <div class="page page-right">
+                    <div class="model-stage">
+                        <div class="model-title">
+                            <span>🧪 LAB 3: SIMULATOR KONFIRMASI POSITIF & AJE</span>
+                        </div>
+
+                        <div class="interactive-canvas-box" style="flex-direction: column; padding: 12px; justify-content: flex-start;">
+                            <div style="color: var(--accent-gold); font-family: var(--font-mono); font-size: 11px; margin-bottom: 6px;">UJI KOREKSI AJE PADA PIUTANG KOTOR:</div>
+                            <div style="display: flex; flex-direction: column; gap: 4px; width: 100%; font-size: 11px; color: #c9d1d9;">
+                                <label><input type="checkbox" id="chk-aje1" onchange="calcGrossAR()"> AJE-1: Eliminasi INV-12044 Sinar Utama (-Rp 185M)</label>
+                                <label><input type="checkbox" id="chk-aje2" onchange="calcGrossAR()"> AJE-2: Eliminasi Duplikasi Global (-Rp 95M)</label>
+                                <label><input type="checkbox" id="chk-aje3" onchange="calcGrossAR()"> AJE-3: Koreksi Price Override Cipta (-Rp 20M)</label>
+                                <label><input type="checkbox" id="chk-aje4" onchange="calcGrossAR()"> AJE-4: Koreksi Cutoff Kas Cipta (+Rp 75M)</label>
+                            </div>
+
+                            <div class="readout-grid" style="width: 100%; margin-top: 10px;">
+                                <div class="readout-card">
+                                    <div class="readout-lbl">GROSS AR PER BUKU</div>
+                                    <div class="readout-val">Rp 4.890.000.000</div>
+                                </div>
+                                <div class="readout-card">
+                                    <div class="readout-lbl">GROSS AR AUDITED</div>
+                                    <div class="readout-val" id="val-gross-audited" style="color: var(--accent-green)">Rp 4.890.000.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sticky-note">
+                            <strong>Target Audit:</strong> Menyesuaikan saldo piutang kotor per buku dari Rp 4.890M menjadi <strong>Rp 4.625.000.000</strong>.
+                        </div>
+                    </div>
+                    <div class="page-footer">
+                        <span>Model AJE Lab #03</span>
+                        <span>Halaman 6</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BAB 4 -->
+            <div class="chapter-spread" id="ch-4">
+                <div class="page page-left">
+                    <div>
+                        <div class="page-header">
+                            <span class="chapter-tag">CHAPTER 4 // VALUATION</span>
+                            <span class="page-title">PSAK 71 ECL & Aged AR Analysis</span>
+                        </div>
+                        <div class="page-body">
+                            <p class="theory-p">
+                                Tujuan <strong>Realizable Value (Nilai Realisasi Bersih)</strong> mengharuskan piutang disajikan sebesar jumlah yang diperkirakan dapat ditagih. Berdasarkan <strong>PSAK 71 (Expected Credit Loss - ECL)</strong>, pembentukan cadangan kerugian piutang harus mencerminkan risiko kredit aktual.
+                            </p>
+                            <div class="formula-card">
+                                <strong>KATEGORI MATRIKS ECL PT NJD:</strong><br>
+                                • 0–30 Hari: <bdi dir="ltr">1,0%</bdi> | 31–60 Hari: <bdi dir="ltr">3,0%</bdi><br>
+                                • 61–90 Hari: <bdi dir="ltr">10,0%</bdi> | >90 Hari Reguler: <bdi dir="ltr">25,0%</bdi><br>
+                                • >90 Hari Khusus PT Mega Konstruksi (Default): <bdi dir="ltr">100,0% (Rp 200M)</bdi>
+                            </div>
+                            <p class="theory-p">
+                                Klien hanya mencatat CKP per buku Rp 145M. Perhitungan auditor menunjukkan kebutuhan CKP sebesar <strong>Rp 325M</strong>, sehingga terdapat kekurangan cadangan Rp 180M [AJE-5].
+                            </p>
+                        </div>
+                    </div>
+                    <div class="page-footer">
+                        <span>Halaman 7</span>
+                        <span>Auditing & Assurance Services 18th Ed.</span>
+                    </div>
+                </div>
+
+                <div class="page page-right">
+                    <div class="model-stage">
+                        <div class="model-title">
+                            <span>⚖️ LAB 4: KALKULATOR CKP / ECL PSAK 71</span>
+                        </div>
+
+                        <div class="interactive-canvas-box" style="flex-direction: column; padding: 12px; justify-content: flex-start;">
+                            <div class="control-row" style="width: 100%; color: #c9d1d9; font-size: 11px;">
+                                <span>Cadangan Per Buku:</span>
+                                <span style="font-family: var(--font-mono); color: var(--accent-gold)">Rp 145.000.000</span>
+                            </div>
+                            <div class="control-row" style="width: 100%; color: #c9d1d9; font-size: 11px; margin-top: 6px;">
+                                <label>Aktifkan AJE-5 (CKP Spesifik PT Mega Rp 180M):</label>
+                                <input type="checkbox" id="chk-aje5" onchange="calcECL()">
+                            </div>
+
+                            <div class="readout-grid" style="width: 100%; margin-top: 14px;">
+                                <div class="readout-card">
+                                    <div class="readout-lbl">TOTAL CKP AUDITED</div>
+                                    <div class="readout-val" id="val-ckp-total" style="color: var(--accent-crimson)">Rp 145.000.000</div>
+                                </div>
+                                <div class="readout-card">
+                                    <div class="readout-lbl">NET REALIZABLE VALUE</div>
+                                    <div class="readout-val" id="val-nrv" style="color: var(--accent-green)">Rp 4.480.000.000</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sticky-note">
+                            <strong>Hasil Akhir:</strong> Setelah AJE-1 s.d. AJE-5, Nilai Bersih Piutang Usaha (NRV) disajikan tepat sebesar <strong>Rp 4.300.000.000</strong>.
+                        </div>
+                    </div>
+                    <div class="page-footer">
+                        <span>Model PSAK 71 #04</span>
+                        <span>Halaman 8</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BAB 5 -->
+            <div class="chapter-spread" id="ch-5">
+                <div class="page page-left">
+                    <div>
+                        <div class="page-header">
+                            <span class="chapter-tag">CHAPTER 5 // FINALIZATION</span>
+                            <span class="page-title">Formulasi Opini Audit (SA 700)</span>
+                        </div>
+                        <div class="page-body">
+                            <p class="theory-p">
+                                Akumulasi salah saji kotor sebelum AJE mencapai <strong>Rp 520.000.000</strong>, jauh melampaui batas Performance Materiality (TE = Rp 187,5M).
+                            </p>
+
+                            <div class="formula-card">
+                                <strong>KRITERIA FORMULASI OPINI AUDITOR:</strong><br>
+                                • <strong>Unmodified Opinion:</strong> Manajemen menyetujui & membukukan seluruh AJE-1 s.d. AJE-6.<br>
+                                • <strong>Qualified Opinion:</strong> Manajemen menolak membukukan AJE karena salah saji berdampak material terhadap Laba & Aset.
+                            </div>
+                        </div>
+                    </div>
+                    <div class="page-footer">
+                        <span>Halaman 9</span>
+                        <span>Auditing & Assurance Services 18th Ed.</span>
+                    </div>
+                </div>
+
+                <div class="page page-right">
+                    <div class="model-stage">
+                        <div class="model-title">
+                            <span>🏆 LAB 5: AUDIT MASTER CHALLENGE & DECISION ENGINE</span>
+                        </div>
+
+                        <div style="background: #ffffff; border: 1px solid var(--border-color); border-radius: 6px; padding: 12px; font-size: 12px;">
+                            <div style="font-weight: bold; margin-bottom: 6px; color: var(--accent-navy);">QUIZ TANTANGAN AUDIT:</div>
+                            <p style="margin-bottom: 8px;">Berapakah Nilai Piutang Usaha Bersih (Net Realizable Value) PT NJD yang wajar setelah seluruh AJE dibukukan?</p>
+
+                            <div class="quiz-option" onclick="checkAnswer(this, false)">A. Rp 4.890.000.000</div>
+                            <div class="quiz-option" onclick="checkAnswer(this, false)">B. Rp 4.625.000.000</div>
+                            <div class="quiz-option" onclick="checkAnswer(this, true)">C. Rp 4.300.000.000 (Benar!)</div>
+                            <div class="quiz-option" onclick="checkAnswer(this, false)">D. Rp 4.745.000.000</div>
+
+                            <div id="quiz-feedback" style="margin-top: 8px; font-weight: bold; font-size: 11px;"></div>
+                        </div>
+
+                        <div class="readout-card" style="margin-top: 8px; background: #0d1117; color: #fff;">
+                            <div class="readout-lbl">STATUS OPINI AUDIT TERPILIH</div>
+                            <div class="readout-val" id="final-opinion-tag" style="color: var(--accent-gold); font-size: 14px;">MENUNGGU KEPUTUSAN AJE...</div>
+                        </div>
+                    </div>
+                    <div class="page-footer">
+                        <span>Mini-Game Lab #05</span>
+                        <span>Halaman 10</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentChapter = 1;
+        const totalChapters = 5;
+        let isTeacherMode = false;
+        let isAudioOn = true;
+        let audioCtx = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        function playPageFlipSound() {
+            if (!isAudioOn) return;
+            initAudio();
+            if (!audioCtx) return;
+
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(120, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(40, audioCtx.currentTime + 0.15);
+
+            gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + 0.15);
+        }
+
+        function changeChapter(dir) {
+            const newCh = currentChapter + dir;
+            if (newCh >= 1 && newCh <= totalChapters) {
+                goToChapter(newCh);
+            }
+        }
+
+        function goToChapter(chNum) {
+            playPageFlipSound();
+            document.querySelectorAll('.chapter-spread').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.bookmark-tab').forEach(el => el.classList.remove('active'));
+
+            currentChapter = chNum;
+            document.getElementById('ch-' + chNum).classList.add('active');
+            document.getElementById('bm-' + chNum).classList.add('active');
+
+            document.getElementById('page-num-indicator').innerText = `BAB ${chNum} / ${totalChapters}`;
+            document.getElementById('btn-prev').disabled = (chNum === 1);
+            document.getElementById('btn-next').disabled = (chNum === totalChapters);
+        }
+
+        function toggleTeacherMode() {
+            isTeacherMode = !isTeacherMode;
+            document.body.classList.toggle('teacher-mode', isTeacherMode);
+            document.getElementById('btn-teacher').innerText = isTeacherMode ? "📖 Normal Mode" : "🎓 Teacher Mode";
+        }
+
+        function toggleAudio() {
+            isAudioOn = !isAudioOn;
+            document.getElementById('btn-audio').innerText = isAudioOn ? "🔊 Audio: ON" : "🔇 Audio: OFF";
+        }
+
+        function toggleFlap(flapId) {
+            playPageFlipSound();
+            document.getElementById(flapId).classList.toggle('open');
+        }
+
+        function updateScaleSim(isCorrected) {
+            const beam = document.getElementById('scale-beam');
+            const lblDisc = document.getElementById('lbl-disc');
+            const lblTieIn = document.getElementById('lbl-tiein');
+
+            if (isCorrected) {
+                beam.setAttribute('transform', 'rotate(0, 160, 60)');
+                lblDisc.innerText = "Rp 0";
+                lblDisc.style.color = "var(--accent-green)";
+                lblTieIn.innerText = "BALANCED (MATCHED)";
+                lblTieIn.style.color = "var(--accent-green)";
+            } else {
+                beam.setAttribute('transform', 'rotate(8, 160, 60)');
+                lblDisc.innerText = "Rp 40.000.000";
+                lblDisc.style.color = "var(--accent-crimson)";
+                lblTieIn.innerText = "UNBALANCED";
+                lblTieIn.style.color = "var(--accent-crimson)";
+            }
+        }
+
+        function showObjDetails(objKey) {
+            const box = document.getElementById('obj-details-box');
+            const data = {
+                'existence': '<b>EXISTENCE:</b> Memastikan piutang benar-benar ada melalui konfirmasi positif 100% sampel > TE (Rp 187,5M). Mendeteksi faktur fiktif INV-12044 PT Sinar Utama (Rp 185M).',
+                'accuracy': '<b>ACCURACY:</b> Menguji harga dan perkalian faktur. Uncover price override INV-12042 PT Cipta Karya (ditagih Rp 220M vs Price List Rp 200M).',
+                'cutoff': '<b>CUTOFF:</b> Menguji 20 transaksi sebelum/sesudah 31 Des. Uncover holding cash book open CR-904 (Rp 75M cair 04 Jan 2024).',
+                'realizable': '<b>REALIZABLE VALUE:</b> Menguji kecukupan cadangan piutang PSAK 71. Menambah CKP spesifik Rp 180M untuk PT Mega Konstruksi (Default).',
+                'class': '<b>CLASSIFICATION:</b> Memastikan piutang pihak berelasi PT Utama Jaya (Rp 300M) dipisahkan dari piutang dagang reguler.',
+                'rights': '<b>RIGHTS & OBLIGATIONS:</b> Mengonfirmasi jaminan bank atas piutang PT Bangun Jaya (Rp 850M) yang dijaminkan (Pledged AR).'
+            };
+
+            if (data[objKey]) { box.innerHTML = data[objKey]; }
+        }
+
+        function calcGrossAR() {
+            let gross = 4890000000;
+            if (document.getElementById('chk-aje1').checked) gross -= 185000000;
+            if (document.getElementById('chk-aje2').checked) gross -= 95000000;
+            if (document.getElementById('chk-aje3').checked) gross -= 20000000;
+            if (document.getElementById('chk-aje4').checked) gross += 75000000;
+
+            document.getElementById('val-gross-audited').innerText = "Rp " + gross.toLocaleString('id-ID');
+        }
+
+        function calcECL() {
+            const isAJE5 = document.getElementById('chk-aje5').checked;
+            const ckp = isAJE5 ? 325000000 : 145000000;
+            let gross = 4625000000;
+            let net = gross - ckp;
+
+            document.getElementById('val-ckp-total').innerText = "Rp " + ckp.toLocaleString('id-ID');
+            document.getElementById('val-nrv').innerText = "Rp " + net.toLocaleString('id-ID');
+        }
+
+        function checkAnswer(el, isCorrect) {
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.remove('correct', 'incorrect');
+            });
+
+            const feedback = document.getElementById('quiz-feedback');
+            const opinionTag = document.getElementById('final-opinion-tag');
+
+            if (isCorrect) {
+                el.classList.add('correct');
+                feedback.innerText = "🎉 BEBERAPA DETIK LAGI! Jawaban Anda Tepat: NRV Audited = Rp 4.300.000.000.";
+                feedback.style.color = "#155724";
+                opinionTag.innerText = "WAJAR TANPA MODIFIKASI (UNMODIFIED OPINION)";
+                opinionTag.style.color = "var(--accent-green)";
+            } else {
+                el.classList.add('incorrect');
+                feedback.innerText = "❌ Kurang tepat. Ingat: Gross Audited (Rp 4.625M) - CKP Audited (Rp 325M) = Rp 4.300.000.000.";
+                feedback.style.color = "#721c24";
+                opinionTag.innerText = "WAJAR DENGAN PENGECUALIAN (QUALIFIED OPINION)";
+                opinionTag.style.color = "var(--accent-crimson)";
+            }
+        }
+    </script>
+</body>
+</html>

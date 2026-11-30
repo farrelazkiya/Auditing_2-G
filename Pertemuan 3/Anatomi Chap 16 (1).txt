@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR Audit Comparator & Verification Rig Mod. A-210 (Arens Ch 16)</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --panel-border: #30363d;
+            --text-main: #c9d1d9;
+            --text-muted: #8b949e;
+            --accent-green: #238636;
+            --accent-green-bright: #3fb950;
+            --accent-red: #da3633;
+            --accent-red-bright: #f85149;
+            --accent-amber: #d29922;
+            --accent-blue: #58a6ff;
+            --accent-cyan: #39c5cf;
+            --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .anatomy-container {
+            width: 100%;
+            max-width: 1100px;
+            background: var(--card-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header Bar */
+        .card-header {
+            background: #21262d;
+            padding: 12px 20px;
+            border-bottom: 1px solid var(--panel-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 13px;
+        }
+
+        .fig-num {
+            color: var(--accent-cyan);
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .fig-title {
+            color: #f0f6fc;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        /* Main Grid Layout */
+        .main-workspace {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 0;
+        }
+
+        @media (max-width: 900px) {
+            .main-workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Canvas / SVG Area */
+        .svg-viewport {
+            background: #090d11;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border-right: 1px solid var(--panel-border);
+            min-height: 480px;
+        }
+
+        .svg-viewport svg {
+            width: 100%;
+            height: auto;
+            max-height: 420px;
+            filter: drop-shadow(0 15px 25px rgba(0,0,0,0.6));
+        }
+
+        /* Controls & Interactive Panel */
+        .interactive-panel {
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            background: #161b22;
+        }
+
+        .panel-section-title {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--panel-border);
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+        }
+
+        .aje-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 270px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        .aje-item {
+            background: #21262d;
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            padding: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .aje-item:hover {
+            border-color: var(--accent-blue);
+            background: #282e37;
+        }
+
+        .aje-item.active {
+            border-color: var(--accent-green-bright);
+            background: rgba(35, 134, 54, 0.15);
+        }
+
+        .aje-checkbox {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border: 1px solid var(--text-muted);
+            border-radius: 3px;
+            outline: none;
+            cursor: pointer;
+            position: relative;
+            margin-top: 2px;
+            flex-shrink: 0;
+        }
+
+        .aje-checkbox:checked {
+            background-color: var(--accent-green-bright);
+            border-color: var(--accent-green-bright);
+        }
+
+        .aje-checkbox:checked::after {
+            content: '✓';
+            position: absolute;
+            color: #0d1117;
+            font-size: 12px;
+            font-weight: bold;
+            top: -2px;
+            left: 2px;
+        }
+
+        .aje-info {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .aje-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #f0f6fc;
+        }
+
+        .aje-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        .aje-amount {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            margin-top: 4px;
+            font-weight: bold;
+        }
+
+        .amount-minus { color: var(--accent-red-bright); }
+        .amount-plus { color: var(--accent-green-bright); }
+
+        /* Inspection Detail Box */
+        .inspection-box {
+            background: #0d1117;
+            border: 1px solid var(--panel-border);
+            border-radius: 6px;
+            padding: 12px;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .inspection-box h4 {
+            color: var(--accent-cyan);
+            font-size: 12px;
+            margin-bottom: 6px;
+            font-family: var(--font-mono);
+        }
+
+        /* Telemetry Readout Footer */
+        .telemetry-footer {
+            background: #090d11;
+            border-top: 1px solid var(--panel-border);
+            padding: 14px 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            font-family: var(--font-mono);
+        }
+
+        .telemetry-metric {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .metric-label {
+            font-size: 10px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .metric-value {
+            font-size: 15px;
+            font-weight: bold;
+            color: #f0f6fc;
+        }
+
+        .metric-value.highlight-net {
+            color: var(--accent-cyan);
+            font-size: 17px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .status-qualified {
+            background: rgba(218, 54, 51, 0.2);
+            color: var(--accent-red-bright);
+            border: 1px solid var(--accent-red);
+        }
+
+        .status-unmodified {
+            background: rgba(46, 160, 67, 0.2);
+            color: var(--accent-green-bright);
+            border: 1px solid var(--accent-green);
+        }
+
+        /* Interactive SVG Elements Hover Effects */
+        .svg-module {
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+        }
+
+        .svg-module:hover {
+            filter: brightness(1.25) drop-shadow(0 0 8px rgba(88, 166, 255, 0.6));
+        }
+
+        .hint-text {
+            position: absolute;
+            bottom: 12px;
+            left: 20px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="anatomy-container">
+    <!-- Header -->
+    <div class="card-header">
+        <span class="fig-num">FIG 01 // AUDIT-RIG-CH16</span>
+        <span class="fig-title">AR AUDIT COMPARATOR & VERIFICATION RIG MOD. A-210</span>
+        <span style="color: var(--accent-amber)">PT NUSANTARA DISTRIBUSI UTAMA</span>
+    </div>
+
+    <!-- Main Workspace -->
+    <div class="main-workspace">
+        <!-- SVG Isometric Visualizer -->
+        <div class="svg-viewport">
+            <svg viewBox="0 0 800 500" xmlns="[suspicious link removed]">
+                <defs>
+                    <linearGradient id="baseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#1b222d"/>
+                        <stop offset="100%" stop-color="#0f131a"/>
+                    </linearGradient>
+                    <linearGradient id="metalGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#484f58"/>
+                        <stop offset="50%" stop-color="#30363d"/>
+                        <stop offset="100%" stop-color="#21262d"/>
+                    </linearGradient>
+                </defs>
+
+                <!-- ISOMETRIC RIG WORKBENCH BASEPLATE -->
+                <polygon points="400,80 740,240 400,400 60,240" fill="url(#baseGrad)" stroke="#30363d" stroke-width="2"/>
+                <polygon points="60,240 400,400 400,420 60,260" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+                <polygon points="400,400 740,240 740,260 400,420" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+
+                <!-- Rubber Feet -->
+                <ellipse cx="60" cy="260" rx="10" ry="5" fill="#000"/>
+                <ellipse cx="740" cy="260" rx="10" ry="5" fill="#000"/>
+                <ellipse cx="400" cy="420" rx="12" ry="6" fill="#000"/>
+
+                <!-- Base Grid Lines -->
+                <path d="M 120,210 L 400,345 L 680,210" stroke="#21262d" stroke-width="1" fill="none"/>
+                <path d="M 180,180 L 400,290 L 620,180" stroke="#21262d" stroke-width="1" fill="none"/>
+
+                <!-- SUB-SYSTEM 1: SUB-LEDGER INPUT TRAY -->
+                <g class="svg-module" id="mod-subledger" onclick="selectModule('subledger')">
+                    <polygon points="120,200 200,240 150,265 70,225" fill="#21262d" stroke="#484f58"/>
+                    <polygon points="70,225 150,265 150,280 70,240" fill="#161b22" stroke="#30363d"/>
+                    <polygon points="150,265 200,240 200,255 150,280" fill="#0d1117" stroke="#30363d"/>
+                    <polygon points="122,192 195,228 152,250 78,214" fill="#30363d" stroke="#58a6ff" stroke-width="1"/>
+                    <polygon points="122,186 195,222 152,244 78,208" fill="#f0f6fc" opacity="0.9"/>
+                    <text x="125" y="215" fill="#0d1117" font-size="8" font-family="monospace" font-weight="bold" transform="rotate(-25, 125, 215)">AR SUB-LEDGER</text>
+                </g>
+
+                <!-- SUB-SYSTEM 2: OCCURRENCE OPTICAL GATE -->
+                <g class="svg-module" id="mod-occurrence" onclick="selectModule('occurrence')">
+                    <polygon points="210,255 230,265 230,200 210,190" fill="url(#metalGrad)" stroke="#484f58"/>
+                    <polygon points="230,265 250,255 250,190 230,200" fill="#21262d" stroke="#30363d"/>
+                    <line x1="220" y1="210" x2="310" y2="255" stroke="#f85149" stroke-width="3" id="laser-beam" opacity="0.8"/>
+                    <circle cx="220" cy="210" r="4" fill="#f85149"/>
+                    <circle cx="240" cy="200" r="3" fill="#3fb950" id="led-occurrence"/>
+                </g>
+
+                <!-- SUB-SYSTEM 3: ACCURACY MICROMETER & DIAL GAUGE -->
+                <g class="svg-module" id="mod-accuracy" onclick="selectModule('accuracy')">
+                    <polygon points="380,260 420,280 420,180 380,160" fill="url(#metalGrad)" stroke="#484f58"/>
+                    <polygon points="420,280 440,270 440,170 420,180" fill="#21262d" stroke="#30363d"/>
+                    <ellipse cx="400" cy="160" rx="30" ry="20" fill="#161b22" stroke="#58a6ff" stroke-width="2"/>
+                    <ellipse cx="400" cy="160" rx="24" ry="16" fill="#0d1117"/>
+                    <line x1="400" y1="160" x2="415" y2="150" stroke="#3fb950" stroke-width="2" id="dial-needle"/>
+                    <circle cx="400" cy="160" r="3" fill="#58a6ff"/>
+                </g>
+
+                <!-- SUB-SYSTEM 4: CUTOFF CHRONO-VALVE -->
+                <g class="svg-module" id="mod-cutoff" onclick="selectModule('cutoff')">
+                    <polygon points="500,280 540,300 540,240 500,220" fill="url(#metalGrad)" stroke="#484f58"/>
+                    <polygon points="540,300 570,285 570,225 540,240" fill="#21262d" stroke="#30363d"/>
+                    <ellipse cx="520" cy="220" rx="20" ry="10" fill="#30363d" stroke="#d29922" stroke-width="2"/>
+                </g>
+
+                <!-- SUB-SYSTEM 5: PSAK 71 ECL SCALE -->
+                <g class="svg-module" id="mod-ecl" onclick="selectModule('ecl')">
+                    <polygon points="590,200 670,240 620,265 540,225" fill="#21262d" stroke="#484f58"/>
+                    <polygon points="605,232 615,237 615,210 605,205" fill="#484f58"/>
+                    <line x1="560" y1="205" x2="660" y2="235" stroke="#d29922" stroke-width="4" id="ecl-beam"/>
+                    <ellipse cx="560" cy="220" rx="15" ry="8" fill="#30363d" stroke="#8b949e"/>
+                    <ellipse cx="660" cy="250" rx="15" ry="8" fill="#30363d" stroke="#f85149"/>
+                </g>
+
+                <!-- OUTPUT AJE TRAY -->
+                <g id="mod-output">
+                    <polygon points="350,330 450,380 400,405 300,355" fill="#161b22" stroke="#39c5cf" stroke-width="1.5"/>
+                    <text x="340" y="375" fill="#39c5cf" font-size="9" font-family="monospace" font-weight="bold" transform="rotate(-25, 340, 375)">OUTPUT AJE TRAY</text>
+                </g>
+            </svg>
+
+            <div class="hint-text">💡 KLIK DOKUMEN / MODUL ISOMETRIK UNTUK INSPEKSI PROSEDUR AUDIT</div>
+        </div>
+
+        <!-- Interactive Control Panel -->
+        <div class="interactive-panel">
+            <div class="panel-section-title">AJE ADJUSTMENT TOGGLES (CHAPTER 16)</div>
+            
+            <div class="aje-list">
+                <label class="aje-item" id="item-aje1">
+                    <input type="checkbox" class="aje-checkbox" id="check-aje1" onchange="toggleAJE(1)">
+                    <div class="aje-info">
+                        <span class="aje-title">AJE-1: Fiktif INV-12044 (Sinar Utama)</span>
+                        <span class="aje-desc">Eliminasi penjualan tanpa Surat Jalan (Occurrence)</span>
+                        <span class="aje-amount amount-minus">-Rp 185.000.000</span>
+                    </div>
+                </label>
+
+                <label class="aje-item" id="item-aje2">
+                    <input type="checkbox" class="aje-checkbox" id="check-aje2" onchange="toggleAJE(2)">
+                    <div class="aje-info">
+                        <span class="aje-title">AJE-2: Duplikasi INV-12045 (Global)</span>
+                        <span class="aje-desc">Koreksi pencatatan ganda faktur penjualan</span>
+                        <span class="aje-amount amount-minus">-Rp 95.000.000</span>
+                    </div>
+                </label>
+
+                <label class="aje-item" id="item-aje3">
+                    <input type="checkbox" class="aje-checkbox" id="check-aje3" onchange="toggleAJE(3)">
+                    <div class="aje-info">
+                        <span class="aje-title">AJE-3: Price Override (Cipta Karya)</span>
+                        <span class="aje-desc">Penyesuaian ke harga otorisasi Master Price List</span>
+                        <span class="aje-amount amount-minus">-Rp 20.000.000</span>
+                    </div>
+                </label>
+
+                <label class="aje-item" id="item-aje4">
+                    <input type="checkbox" class="aje-checkbox" id="check-aje4" onchange="toggleAJE(4)">
+                    <div class="aje-info">
+                        <span class="aje-title">AJE-4: Cutoff Kas CR-904 (Cipta Karya)</span>
+                        <span class="aje-desc">Koreksi holding cash book open sesudah 31 Des</span>
+                        <span class="aje-amount amount-plus">+Rp 75.000.000 (AR)</span>
+                    </div>
+                </label>
+
+                <label class="aje-item" id="item-aje5">
+                    <input type="checkbox" class="aje-checkbox" id="check-aje5" onchange="toggleAJE(5)">
+                    <div class="aje-info">
+                        <span class="aje-title">AJE-5: CKP Specific ECL (Mega Konst.)</span>
+                        <span class="aje-desc">Cadangan Kerugian Piutang PSAK 71 (Macet)</span>
+                        <span class="aje-amount amount-minus">+Rp 180.000.000 (CKP)</span>
+                    </div>
+                </label>
+
+                <label class="aje-item" id="item-aje6">
+                    <input type="checkbox" class="aje-checkbox" id="check-aje6" onchange="toggleAJE(6)">
+                    <div class="aje-info">
+                        <span class="aje-title">AJE-6: Detail Tie-In DISCREPANCY</span>
+                        <span class="aje-desc">Eliminasi selisih Unreconciled Subledger vs GL</span>
+                        <span class="aje-amount amount-minus">-Rp 40.000.000</span>
+                    </div>
+                </label>
+            </div>
+
+            <!-- Inspection Box -->
+            <div class="inspection-box" id="inspection-details">
+                <h4 id="inspect-title">🔍 MODUL: INSPEKSI AUDIT ARENS CH 16</h4>
+                <p id="inspect-desc">Pilih modul mekanis atau aktifkan AJE di atas untuk melihat detail prosedur audit, pengujian substantif, serta dampak PSAK/SA.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Telemetry Readout Footer -->
+    <div class="telemetry-footer">
+        <div class="telemetry-metric">
+            <span class="metric-label">PIUTANG KOTOR (GROSS AR)</span>
+            <span class="metric-value" id="val-gross">Rp 4.890.000.000</span>
+        </div>
+        <div class="telemetry-metric">
+            <span class="metric-label">TOTAL KOREKSI AJE (NET)</span>
+            <span class="metric-value" id="val-aje" style="color: var(--accent-amber)">Rp 0</span>
+        </div>
+        <div class="telemetry-metric">
+            <span class="metric-label">CADANGAN KERUGIAN (CKP)</span>
+            <span class="metric-value" id="val-ckp" style="color: var(--accent-red-bright)">Rp 145.000.000</span>
+        </div>
+        <div class="telemetry-metric">
+            <span class="metric-label">PIUTANG BERSIH (NET REALIZABLE)</span>
+            <span class="metric-value highlight-net" id="val-net">Rp 4.745.000.000</span>
+        </div>
+        <div class="telemetry-metric">
+            <span class="metric-label">OPINI AUDIT TERPROYEKSI</span>
+            <span id="val-status"><span class="status-badge status-qualified">QUALIFIED (WAJAR DENGAN PENGECUALIAN)</span></span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const initialState = {
+        grossPerBook: 4890000000,
+        ckpInitial: 145000000,
+        aje1: false,
+        aje2: false,
+        aje3: false,
+        aje4: false,
+        aje5: false,
+        aje6: false
+    };
+
+    let state = { ...initialState };
+
+    function formatIDR(val) {
+        return "Rp " + val.toLocaleString('id-ID');
+    }
+
+    function updateTelemetry() {
+        let grossAdjustments = 0;
+        let ckpAdjustments = 0;
+
+        if (state.aje1) grossAdjustments -= 185000000;
+        if (state.aje2) grossAdjustments -= 95000000;
+        if (state.aje3) grossAdjustments -= 20000000;
+        if (state.aje4) grossAdjustments += 75000000;
+        if (state.aje6) grossAdjustments -= 40000000;
+
+        if (state.aje5) ckpAdjustments += 180000000;
+
+        const currentGross = state.grossPerBook + grossAdjustments;
+        const currentCKP = state.ckpInitial + ckpAdjustments;
+        const currentNet = currentGross - currentCKP;
+
+        document.getElementById('val-gross').innerText = formatIDR(currentGross);
+        document.getElementById('val-aje').innerText = formatIDR(grossAdjustments);
+        document.getElementById('val-ckp').innerText = formatIDR(currentCKP);
+        document.getElementById('val-net').innerText = formatIDR(currentNet);
+
+        const allApproved = state.aje1 && state.aje2 && state.aje3 && state.aje4 && state.aje5 && state.aje6;
+        const statusContainer = document.getElementById('val-status');
+
+        if (allApproved) {
+            statusContainer.innerHTML = '<span class="status-badge status-unmodified">UNMODIFIED (WAJAR TANPA MODIFIKASI)</span>';
+        } else {
+            statusContainer.innerHTML = '<span class="status-badge status-qualified">QUALIFIED (SALAH SAJI > MATERIALITAS)</span>';
+        }
+
+        animateSVG(allApproved);
+    }
+
+    function toggleAJE(num) {
+        const check = document.getElementById('check-aje' + num);
+        const item = document.getElementById('item-aje' + num);
+        state['aje' + num] = check.checked;
+
+        if (check.checked) {
+            item.classList.add('active');
+        } else {
+            item.classList.remove('active');
+        }
+
+        showAJEInfo(num);
+        updateTelemetry();
+    }
+
+    function showAJEInfo(num) {
+        const titleBox = document.getElementById('inspect-title');
+        const descBox = document.getElementById('inspect-desc');
+
+        const ajeData = {
+            1: {
+                title: "AJE-1: OCCURRENCE (PENJUALAN FIKTIF)",
+                desc: "<b>Temuan:</b> Faktur INV-12044 PT Sinar Utama (Rp 185M) dicatat 31 Des 2023 tanpa Surat Jalan.<br><b>AJE:</b> (D) Penjualan Rp 185M / (K) Piutang Usaha Rp 185M.<br><b>Acuan:</b> PSAK 72 / Arens Ch 16 Existence."
+            },
+            2: {
+                title: "AJE-2: OCCURRENCE (PENCATATAN GANDA)",
+                desc: "<b>Temuan:</b> Faktur INV-12045 PT Global Sarana (Rp 95M) diinput 2x pada sistem.<br><b>AJE:</b> (D) Penjualan Rp 95M / (K) Piutang Usaha Rp 95M.<br><b>Acuan:</b> SA 500 Bukti Audit."
+            },
+            3: {
+                title: "AJE-3: ACCURACY (PRICE OVERRIDE)",
+                desc: "<b>Temuan:</b> INV-12042 PT Cipta Karya ditagih Rp 220M (Master Price List terotorisasi Rp 200M).<br><b>AJE:</b> (D) Penjualan Rp 20M / (K) Piutang Usaha Rp 20M.<br><b>Acuan:</b> PSAK 72 Pengukuran Pendapatan."
+            },
+            4: {
+                title: "AJE-4: CUTOFF (HOLDING CASH BOOK OPEN)",
+                desc: "<b>Temuan:</b> Pelunasan CR-904 Rp 75M diterima Bank 4 Jan 2024 tapi dicatat 31 Des 2023.<br><b>AJE:</b> (D) Piutang Usaha Rp 75M / (K) Kas dan Bank Rp 75M.<br><b>Acuan:</b> PSAK 1 Pisah Batas Kas."
+            },
+            5: {
+                title: "AJE-5: REALIZABLE VALUE (CKP SPECIFIC PSAK 71)",
+                desc: "<b>Temuan:</b> PT Mega Konstruksi mengalami krisis likuiditas. Diperlukan CKP 100% spesifik Rp 180M.<br><b>AJE:</b> (D) Beban Kerugian Piutang Rp 180M / (K) CKP Rp 180M.<br><b>Acuan:</b> PSAK 71 Expected Credit Loss."
+            },
+            6: {
+                title: "AJE-6: DETAIL TIE-IN (SUB-LEDGER VS GL)",
+                desc: "<b>Temuan:</b> Selisih unreconciled Rp 40M antara Buku Besar (Rp 4.890M) dan Sub-ledger (Rp 4.850M).<br><b>AJE:</b> (D) Beban Selisih Rekonsiliasi Rp 40M / (K) Piutang GL Rp 40M.<br><b>Acuan:</b> SA 500 Detail Tie-In."
+            }
+        };
+
+        if (ajeData[num]) {
+            titleBox.innerHTML = "🔍 " + ajeData[num].title;
+            descBox.innerHTML = ajeData[num].desc;
+        }
+    }
+
+    function selectModule(modName) {
+        const titleBox = document.getElementById('inspect-title');
+        const descBox = document.getElementById('inspect-desc');
+
+        const modules = {
+            'subledger': {
+                title: "MODUL: AR SUB-LEDGER INPUT TRAY",
+                desc: "Menampung 7 pelanggan utama dengan total saldo per buku Rp 4.890.000.000. Menguji Detail Tie-In terhadap Buku Besar."
+            },
+            'occurrence': {
+                title: "MODUL: OCCURRENCE OPTICAL GATE",
+                desc: "Memindai keberadaan faktur dan keabsahan Dokumen Pengiriman (Bill of Lading). Mencegah penjualan fiktif dan duplikasi."
+            },
+            'accuracy': {
+                title: "MODUL: ACCURACY MICROMETER & DIAL GAUGE",
+                desc: "Mengukur presisi harga satuan faktur terhadap daftar harga terotorisasi (Master Price List) untuk mencegah price override."
+            },
+            'cutoff': {
+                title: "MODUL: CUTOFF CHRONO-VALVE",
+                desc: "Mengunci tanggal transaksi kas dan pengiriman barang di sekitar 31 Desember untuk memastikan transaksi dicatat pada periode yang benar."
+            },
+            'ecl': {
+                title: "MODUL: PSAK 71 ECL REALIZABLE VALUE SCALE",
+                desc: "Timbangan penilaian Kerugian Kredit Ekspektasian (Expected Credit Loss) untuk mengukur kecukupan Cadangan Kerugian Piutang."
+            }
+        };
+
+        if (modules[modName]) {
+            titleBox.innerHTML = "🔍 " + modules[modName].title;
+            descBox.innerHTML = modules[modName].desc;
+        }
+    }
+
+    function animateSVG(isCorrected) {
+        const needle = document.getElementById('dial-needle');
+        const beam = document.getElementById('ecl-beam');
+        const beamLaser = document.getElementById('laser-beam');
+        const led = document.getElementById('led-occurrence');
+
+        if (isCorrected) {
+            needle.setAttribute('transform', 'rotate(-30, 400, 160)');
+            beam.setAttribute('transform', 'rotate(0, 610, 220)');
+            beamLaser.setAttribute('stroke', '#3fb950');
+            led.setAttribute('fill', '#3fb950');
+        } else {
+            needle.setAttribute('transform', 'rotate(25, 400, 160)');
+            beam.setAttribute('transform', 'rotate(8, 610, 220)');
+            beamLaser.setAttribute('stroke', '#f85149');
+            led.setAttribute('fill', '#f85149');
+        }
+    }
+
+    updateTelemetry();
+</script>
+
+</body>
+</html>
